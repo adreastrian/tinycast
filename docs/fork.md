@@ -25,6 +25,9 @@ left on disk. Nothing needs exporting or importing.
    git push origin main
    ```
 
+   If `README.md` conflicts, keep the fork's version and carry over only the upstream changes that
+   apply to the fork.
+
 2. Run `./Scripts/install-fork.sh`.
 
 The script quits Tinycast before it swaps the app. Each run backs up the Application Support folder,
