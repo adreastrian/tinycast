@@ -58,6 +58,7 @@ system-wide chord, and HIToolbox's TIS APIs remain the public input-source mecha
 | touch one feature's internals                              | [features/](docs/features/) (each opens with its invariants) |
 | remove or rename anything persisted                        | [migrations.md](docs/migrations.md)                          |
 | package or ship a build                                    | [release.md](docs/release.md)                                |
+| install or update the fork on this Mac                     | [fork.md](docs/fork.md)                                      |
 
 ## Non-negotiables
 

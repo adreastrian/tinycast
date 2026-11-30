@@ -63,8 +63,8 @@ keyword change above.
 ### Install the fork
 
 The fork publishes no builds. The Homebrew casks and the DMG under [Install](#install) install
-upstream Tinycast. To run the fork, build it from source as [docs/development.md](docs/development.md)
-describes.
+upstream Tinycast. To build the fork and install it over upstream with your data intact, follow
+[docs/fork.md](docs/fork.md).
 
 ## Install
 
