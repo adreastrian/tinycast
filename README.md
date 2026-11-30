@@ -48,12 +48,17 @@ cheap.
   ↑ to fill the search with the entry you last opened from the launcher. Press ↑ again for older
   entries and ↓ for newer ones. Press ↓ past the newest entry to clear the search. The history comes
   from the visits that launcher ranking already records, so the fork stores no new data.
+- **A snippet keyword can start another one.** With `-ea` and `-eaa`, upstream expands `-ea` as
+  soon as you type it, so `-eaa` can never be typed. The fork waits half a second when a keyword
+  starts a longer one: type `-eaa` to get the longer snippet, or type `-ea` and pause to get the
+  shorter one. Keywords that start no other keyword still expand at once.
 
 ### Why it is a fork
 
 Upstream lists search history as not planned in [What Tinycast Won't Do](docs/not-planned.md) and
 suggests a fork to anyone who wants it. That page still says that ↑ won't bring back past searches.
-In this fork, it does.
+In this fork, it does. The fork also carries fixes that upstream hasn't taken, such as the snippet
+keyword change above.
 
 ### Install the fork
 

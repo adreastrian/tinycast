@@ -1841,6 +1841,26 @@ struct SnippetsTests {
         _ = policy.process(.reset, at: base.addingTimeInterval(71))
         check("navigation and session resets clear the complete buffer", policy.buffer.isEmpty)
 
+        var prefixed = SnippetKeywordPolicy(keywords: [
+            .init(snippetID: "/tmp/ea.md", value: "-ea"),
+            .init(snippetID: "/tmp/eaa.md", value: "-eaa")
+        ])
+        let held = prefixed.process(.text("-ea"), at: base)
+        check(
+            "a keyword that starts a longer one waits instead of expanding",
+            held == nil && prefixed.heldMatch?.snippetID == "/tmp/ea.md")
+        let longer = prefixed.process(.text("a"), at: base)
+        check("typing on past the shorter keyword reaches the longer one", longer?.snippetID == "/tmp/eaa.md")
+        _ = prefixed.process(.text("-ea"), at: base)
+        let released = prefixed.releaseHeldMatch()
+        check(
+            "a held keyword expands once the reader stops short of the longer one",
+            released?.snippetID == "/tmp/ea.md" && prefixed.buffer.isEmpty)
+        _ = prefixed.process(.text("-ea"), at: base)
+        let diverged = prefixed.process(.text("b"), at: base)
+        check(
+            "a keystroke no longer keyword continues drops the held keyword",
+            diverged == nil && prefixed.releaseHeldMatch() == nil)
     }
 
     private static func testKeywordLifecycle() {
@@ -2032,6 +2052,34 @@ struct SnippetsTests {
         listener.isPromptingForArguments = false
         try? await Task.sleep(for: .milliseconds(10))
         check("argument text cannot trigger nested expansion", matches == 1)
+
+        let heldListener = SnippetKeywordListener(
+            tapController: FakeSnippetKeywordTapController(),
+            accessibilityTrusted: { true },
+            secureEventInputEnabled: { false },
+            heldMatchDelay: .milliseconds(30),
+            syntheticEventTag: 123,
+            logsTapFailures: false)
+        heldListener.update([
+            record("/tmp/ea-listener.md", Snippet(name: "EA", text: "short", keyword: "-ea")),
+            record("/tmp/eaa-listener.md", Snippet(name: "EAA", text: "long", keyword: "-eaa"))
+        ])
+        var heldKeywords: [String] = []
+        heldListener.start(onUserActivity: {}, onMatch: { _, keyword, _, _ in heldKeywords.append(keyword) })
+        func type(_ text: String) {
+            for character in text {
+                heldListener.processEvent(
+                    typeRaw: CGEventType.keyDown.rawValue, keyCode: 0, flagsRaw: 0,
+                    text: String(character), eventUserData: 0, secureEventInputEnabled: false)
+            }
+        }
+        type("-eaa")
+        try? await Task.sleep(for: .milliseconds(60))
+        check("typing the longer keyword delivers it, not the shorter one", heldKeywords == ["-eaa"])
+        type("-ea")
+        await settle { heldKeywords.count == 2 }
+        check("a held keyword is delivered after the pause", heldKeywords == ["-eaa", "-ea"])
+        heldListener.stop()
 
         tap.state = .disabled
         listener.healthCheck()
