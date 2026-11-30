@@ -82,9 +82,13 @@ struct SnippetKeywordPolicy: Sendable {
 
     static let timeout: TimeInterval = 15
     static let maximumBufferLength = 256
+    /// How long a keyword that starts a longer one waits for the next keystroke before it expands.
+    static let heldMatchDelay = Duration.milliseconds(500)
 
     private(set) var keywords: [Keyword] = []
     private(set) var buffer = ""
+    /// A complete keyword that a longer one continues; the next real input drops it.
+    private(set) var heldMatch: Match?
     private var lastInputAt: Date?
 
     init(keywords: [Keyword] = []) {
@@ -107,6 +111,7 @@ struct SnippetKeywordPolicy: Sendable {
         if let lastInputAt, now.timeIntervalSince(lastInputAt) > Self.timeout {
             reset()
         }
+        heldMatch = nil
 
         switch input {
         case .ignored:
@@ -130,16 +135,39 @@ struct SnippetKeywordPolicy: Sendable {
         guard let keyword = keywords.first(where: { normalizedBuffer.hasSuffix($0.value) }) else {
             return nil
         }
-        reset()
-        return Match(
+        let match = Match(
             snippetID: keyword.snippetID,
             keyword: keyword.value,
             deletionCount: keyword.deletionCount)
+        if startsLongerKeyword(normalizedBuffer, matching: keyword) {
+            heldMatch = match
+            return nil
+        }
+        reset()
+        return match
+    }
+
+    /// Expands the held keyword once the reader has stopped short of the longer one.
+    mutating func releaseHeldMatch() -> Match? {
+        guard let heldMatch else { return nil }
+        reset()
+        return heldMatch
     }
 
     mutating func reset() {
         buffer.removeAll(keepingCapacity: true)
+        heldMatch = nil
         lastInputAt = nil
+    }
+
+    private func startsLongerKeyword(_ buffer: String, matching keyword: Keyword) -> Bool {
+        let shortest = keyword.value.count
+        return keywords.contains { other in
+            other.value.count > shortest
+                && (shortest..<min(other.value.count, buffer.count + 1)).contains { length in
+                    other.value.hasPrefix(buffer.suffix(length))
+                }
+        }
     }
 
     static func classifyInput(

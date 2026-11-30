@@ -213,6 +213,13 @@ or session changes, Secure Event Input, navigation and modifier shortcuts, and 1
 inactivity. It is capped at 256 characters. Keywords are matched case-insensitively by longest suffix;
 duplicates resolve by file identity. Tinycast-tagged synthetic events are ignored.
 
+**A keyword that starts a longer one waits.** With `-ea` and `-eaa`, typing `-ea` expands nothing
+yet: `SnippetKeywordPolicy` holds the match and keeps the buffer. The next real input decides. A
+character that completes the longer keyword expands that one, and one that no longer keyword continues
+drops the held match, as when a keyword runs into a word. With no input for `heldMatchDelay` (500 ms),
+the listener expands the held keyword, which is still at the caret. A keyword nothing extends expands
+at once, as before.
+
 A match is delivered on a later main-actor turn, never inside the tap callback, so the triggering
 keystroke reaches the target before the argument dialog can take focus. The target is still
 sampled with the keystroke. Further real input or `stop()` cancels a match that has not run yet.
@@ -466,4 +473,6 @@ a given app takes is a manual check.
 - Type one in **Notes or Mail**: still the atomic Accessibility replacement, not events.
 - Type a keyword, then keep typing before the expansion lands: the expansion is abandoned rather than
   landing mid-word.
+- With `-ea` and `-eaa`: typing `-eaa` expands the longer one, and `-ea` then a pause expands the
+  shorter one.
 - Type a keyword whose text the app changed underneath it: refused, with the keyword left alone.

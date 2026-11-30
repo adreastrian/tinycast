@@ -175,6 +175,9 @@ Give a snippet a keyword, and typing that keyword in any app replaces it with th
 
 - Keywords **aren't case-sensitive, and the longest match wins**, so a more specific keyword takes
   priority.
+- **A keyword that starts a longer one waits for you.** With `-ea` and `-eaa`, type `-eaa` to get
+  the longer one, or type `-ea` and pause for half a second to get the shorter one. If you type a
+  character that neither keyword continues with, such as `-eab`, nothing expands.
 - The typing buffer holds at most 256 characters. It resets when you switch apps, when Secure Event
   Input turns on, when you press arrow keys or shortcuts with modifiers, and after **15 seconds**
   without typing.

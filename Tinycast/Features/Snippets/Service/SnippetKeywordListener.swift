@@ -129,6 +129,7 @@ final class SnippetKeywordListener: HealthCheckable {
     @ObservationIgnored
     private var onMatch: ((StoredSnippet.ID, String, Int, InjectionTarget?) -> Void)?
     @ObservationIgnored private var matchTask: Task<Void, Never>?
+    @ObservationIgnored private var heldMatchTask: Task<Void, Never>?
     var isPromptingForArguments = false {
         didSet { clearBuffer() }
     }
@@ -139,6 +140,7 @@ final class SnippetKeywordListener: HealthCheckable {
     private let accessibilityTrusted: () -> Bool
     private let secureEventInputEnabled: () -> Bool
     private let now: () -> Date
+    private let heldMatchDelay: Duration
     private let syntheticEventTag: Int64
     private let logsTapFailures: Bool
 
@@ -147,6 +149,7 @@ final class SnippetKeywordListener: HealthCheckable {
         accessibilityTrusted: @escaping () -> Bool = AXIsProcessTrusted,
         secureEventInputEnabled: @escaping () -> Bool = IsSecureEventInputEnabled,
         now: @escaping () -> Date = Date.init,
+        heldMatchDelay: Duration = SnippetKeywordPolicy.heldMatchDelay,
         syntheticEventTag: Int64,
         logsTapFailures: Bool = true
     ) {
@@ -154,6 +157,7 @@ final class SnippetKeywordListener: HealthCheckable {
         self.accessibilityTrusted = accessibilityTrusted
         self.secureEventInputEnabled = secureEventInputEnabled
         self.now = now
+        self.heldMatchDelay = heldMatchDelay
         self.syntheticEventTag = syntheticEventTag
         self.logsTapFailures = logsTapFailures
     }
@@ -180,6 +184,7 @@ final class SnippetKeywordListener: HealthCheckable {
     func stop() {
         matchTask?.cancel()
         matchTask = nil
+        cancelHeldMatch()
         onUserActivity = nil
         onMatch = nil
         healthTicker?.unsubscribe(self)
@@ -192,6 +197,7 @@ final class SnippetKeywordListener: HealthCheckable {
 
     func clearBuffer() {
         policy.reset()
+        cancelHeldMatch()
     }
 
     /// A keystroke Tinycast did not synthesize means the caret is the reader's again, not ours.
@@ -199,7 +205,13 @@ final class SnippetKeywordListener: HealthCheckable {
         guard !isPromptingForArguments else { return }
         matchTask?.cancel()
         matchTask = nil
+        cancelHeldMatch()
         onUserActivity?()
+    }
+
+    private func cancelHeldMatch() {
+        heldMatchTask?.cancel()
+        heldMatchTask = nil
     }
 
     func healthCheck() {
@@ -336,13 +348,28 @@ final class SnippetKeywordListener: HealthCheckable {
             isResetKey: Self.resetKeyCodes.contains(keyCode),
             isDeleteBackward: keyCode == kVK_Delete)
         if input != .ignored { userActivity() }
-        guard let match = policy.process(input, at: now()) else { return }
+        let match = policy.process(input, at: now())
+        guard match != nil || policy.heldMatch != nil else { return }
         // Sampled here, with the keystroke: by delivery the reader may have moved on.
         let target = InjectionTarget.current()
+        guard let match else {
+            holdMatch(for: target)
+            return
+        }
         // Return the triggering key to the app before a modal prompt can take focus.
         matchTask = Task { [weak self] in
             guard let self, !Task.isCancelled else { return }
             self.matchTask = nil
+            self.onMatch?(match.snippetID, match.keyword, match.deletionCount, target)
+        }
+    }
+
+    private func holdMatch(for target: InjectionTarget?) {
+        heldMatchTask = Task { [weak self, heldMatchDelay] in
+            try? await Task.sleep(for: heldMatchDelay)
+            guard let self, !Task.isCancelled else { return }
+            self.heldMatchTask = nil
+            guard let match = self.policy.releaseHeldMatch() else { return }
             self.onMatch?(match.snippetID, match.keyword, match.deletionCount, target)
         }
     }
