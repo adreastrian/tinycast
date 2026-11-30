@@ -1,4 +1,4 @@
-    <h1 align="center">
+<h1 align="center">
   <a href="https://tinycast.dev"><img src="docs/images/icon.png" alt="Tinycast app icon" width="128" height="128"></a><br>
   Tinycast
 </h1>
