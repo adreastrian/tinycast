@@ -36,6 +36,31 @@ extensions, too.
 
 For anything private, feel free to email [hello@tinycast.dev](mailto:hello@tinycast.dev).
 
+## About this fork
+
+This fork of [Tinycast](https://github.com/abue-ammar/tinycast) adds features that upstream has
+decided not to ship. It tracks upstream `main` and keeps each addition small, so syncing stays
+cheap.
+
+### What the fork adds
+
+- **↑ recalls recently opened entries.** In an empty launcher with the first row selected, press
+  ↑ to fill the search with the entry you last opened from the launcher. Press ↑ again for older
+  entries and ↓ for newer ones. Press ↓ past the newest entry to clear the search. The history comes
+  from the visits that launcher ranking already records, so the fork stores no new data.
+
+### Why it is a fork
+
+Upstream lists search history as not planned in [What Tinycast Won't Do](docs/not-planned.md) and
+suggests a fork to anyone who wants it. That page still says that ↑ won't bring back past searches.
+In this fork, it does.
+
+### Install the fork
+
+The fork publishes no builds. The Homebrew casks and the DMG under [Install](#install) install
+upstream Tinycast. To run the fork, build it from source as [docs/development.md](docs/development.md)
+describes.
+
 ## Install
 
 On an Apple silicon Mac with macOS 26 or newer:
