@@ -52,6 +52,8 @@ cheap.
   soon as you type it, so `-eaa` can never be typed. The fork waits half a second when a keyword
   starts a longer one: type `-eaa` to get the longer snippet, or type `-ea` and pause to get the
   shorter one. Keywords that start no other keyword still expand at once.
+- **A narrower launcher.** The palette is 680 points wide instead of 750, so the search bar carries
+  less empty space and the clipboard preview stays readable. Interface Size still scales it.
 
 ### Why it is a fork
 

@@ -105,10 +105,10 @@ struct ExtensionFormTests {
         check("form focus edge follows interface size", scaled.focusStrokeWidth == 3)
         check(
             "label reaches the panel edge beside its centred control",
-            form.labelWidth(for: 750, gap: 12) == 184)
+            form.labelWidth(for: 680, gap: 12) == 173)
         check(
             "label width clamps when the panel cannot fit the control",
-            form.labelWidth(for: 360, gap: 12) == 0)
+            form.labelWidth(for: 320, gap: 12) == 0)
     }
 
     static func popoverGeometry() {
