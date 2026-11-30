@@ -461,7 +461,7 @@ stale habit stop overriding the alignment.
 Every pick through `LauncherCoordinator.launch` is a visit, with the query as it was typed: a list
 click, a result, a favorite by ⌘-digit, the ⌘K Open row. A global shortcut
 is not a visit, and neither is a fallback or a query-driven row. A category listing records the visit
-and not the word. `rank` reads the store once per pass through `snapshot()` (one clock read, not one
+and not the word. A recalled entry records no term, because nobody typed its name. `rank` reads the store once per pass through `snapshot()` (one clock read, not one
 per candidate), and the memos key on the ranking, alias, visibility, favorites and shortcut revisions
 and the sensitivity, so a launch or a reset invalidates them.
 
@@ -497,6 +497,25 @@ A suggested entry leaves its kind section below, so no row appears twice. `AppIn
 `LauncherScreen` hands to `LauncherList` for its leading headers. **Show suggestions** in Settings › General › Search turns the section
 off (`launcherShowsSuggestions`, carried by a settings backup). `HotKeyManager.revision` is part of
 `AppIndex`'s results key, because binding a shortcut takes an entry out of the section.
+
+## ↑ recalls recently opened entries
+
+In an empty launcher with the first row selected, a bare ↑ (or ⌃P) fills the search field with the
+most recently opened entry, the way a shell recalls its last command. Each further ↑ steps to an older
+entry and each ↓ to a newer one. ↓ past the newest entry clears the field. The compact bar answers the
+same keys.
+
+`AppIndex.recentEntries` builds the list from `LauncherRankingStore.visits`, newest `openedAt` first,
+and keeps only visible primary installations. The list therefore holds exactly the launcher picks that
+learned ranking records, and an entry drops out once its anchor passes.
+
+**The recall pins an entry, not a name.** `PaletteState.launcherHistoryEntryID` holds the recalled id,
+and `LauncherScreen` lists that entry alone, with no calculator, file or fallback rows. Two entries can
+share a name, so the query alone cannot say which one ↵ opens. A pin whose entry is hidden or gone lists
+nothing rather than falling back to a search for the name. A recall also clears `argumentEntryID`, so
+an earlier shortcut handoff cannot win over it. Any edit to the query, a new screen or a fresh summon
+drops the pin, and a back step restores it with its frame. Opening the pinned entry passes
+`launcherSearchQuery`, which is nil while the pin holds, so the visit learns no search term.
 
 ## System actions
 

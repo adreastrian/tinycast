@@ -31,6 +31,7 @@ struct AppInstallationTests {
             try await testLocalizedIndex(root, language: CommandLine.arguments[argument + 1])
         } else {
             try await testIndex(root)
+            try await testRecentEntriesExpire(root)
             testFileFavorites(root)
             try await testLanguageOverride(root)
             if ProcessInfo.processInfo.environment["TINYCAST_TEST_APP_LAUNCH"] == "1"
@@ -158,6 +159,35 @@ struct AppInstallationTests {
         check(
             "the last installation regains single-app actions",
             index.apps.first { $0.bundleID == id }?.primaryInstallationID == nil)
+        await ranking.flush()
+    }
+
+    private final class TestClock {
+        var now = Date()
+    }
+
+    private static func testRecentEntriesExpire(_ root: URL) async throws {
+        let folder = root.appendingPathComponent("Recent", isDirectory: true)
+        let app = folder.appendingPathComponent("Recent Fixture.app", isDirectory: true)
+        try makeApp(app, id: "com.example.recent", version: "1.0")
+        let domain = "tinycast.recent-test.\(UUID())"
+        let defaults = UserDefaults(suiteName: domain)!
+        defer { defaults.removePersistentDomain(forName: domain) }
+        let clock = TestClock()
+        let ranking = LauncherRankingStore(
+            fileURL: folder.appendingPathComponent("ranking.json"), now: { clock.now })
+        let visibility = VisibilityStore(defaults: defaults)
+        let settings = AppSettings()
+        settings.searchScopes = [folder.path]
+        let index = AppIndex(ranking: ranking, aliases: AliasStore(defaults: defaults))
+        index.start(settings: settings)
+        await index.refresh()
+        ranking.visit(itemKey: "com.example.recent", query: nil)
+        check("an opened app is recallable", index.recentEntries(visibility: visibility).map(\.url) == [app])
+        clock.now += 365 * 86_400
+        check(
+            "a visit whose anchor has passed is no longer recallable",
+            index.recentEntries(visibility: visibility).isEmpty)
         await ranking.flush()
     }
 

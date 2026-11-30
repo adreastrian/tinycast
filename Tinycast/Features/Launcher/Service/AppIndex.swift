@@ -750,6 +750,23 @@ final class AppIndex {
         return byUsage(listed, usage: ranking.snapshot())
     }
 
+    func recentEntries(visibility: VisibilityStore) -> [AppEntry] {
+        let usage = ranking.snapshot()
+        return searchEntries.compactMap { entry -> (entry: AppEntry, openedAt: Date)? in
+            guard entry.isPrimaryInstallation, visibility.isVisible(entry),
+                let visit = usage.visits[entry.preferenceKey], visit.anchor > usage.now
+            else { return nil }
+            return (entry, visit.openedAt)
+        }.sorted {
+            if $0.openedAt != $1.openedAt { return $0.openedAt > $1.openedAt }
+            return $0.entry.id < $1.entry.id
+        }.map(\.entry)
+    }
+
+    func recalledEntry(id: String, visibility: VisibilityStore) -> AppEntry? {
+        searchEntries.first { $0.id == id && visibility.isVisible($0) }
+    }
+
     func orderedResults(
         query: String, visibility: VisibilityStore, favorites: FavoritesStore, hotKeys: HotKeyManager
     ) -> Results {

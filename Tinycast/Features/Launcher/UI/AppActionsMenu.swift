@@ -3,7 +3,7 @@ import SwiftUI
 @MainActor
 enum AppActionsMenu {
     static func content(
-        app: AppEntry, searchQuery: String, core: AppCore, running: Bool,
+        app: AppEntry, searchQuery: String?, core: AppCore, running: Bool,
         favorites: FavoriteActions, onResetRanking: @escaping () -> Void,
         onHideFromSearch: @escaping () -> Void
     ) -> PopoverMenuContent {
@@ -123,7 +123,7 @@ enum AppActionsMenu {
     }
 
     private static func leadingItems(
-        app: AppEntry, searchQuery: String, core: AppCore
+        app: AppEntry, searchQuery: String?, core: AppCore
     ) -> [PopoverMenuItem] {
         if app.kind == .meeting, let meeting = core.calendarCoordinator.meeting(entryID: app.id) {
             return MeetingActionsMenu.content(meeting: meeting, core: core).items

@@ -547,6 +547,7 @@ struct RootPaletteView: View {
                 }
                 // Marked text owns these keys: an IME drives its candidate window with them.
                 if vm.isComposing { return .ignored }
+                if browseLauncherHistory(-1, modifiers: press.modifiers) { return .handled }
                 if isCollapsed {
                     if compactSelection.command != nil {
                         activateCompactSelection()
@@ -562,12 +563,13 @@ struct RootPaletteView: View {
             .onKeyPress(keys: [.upArrow], phases: [.down, .repeat]) { press in
                 if let reorder = movePinnedOrFavorite(-1, modifiers: press.modifiers) { return reorder }
                 if vm.isControlListOpen { return .ignored }
-                if isCollapsed { return .ignored }
                 if menuOpen {
                     moveMenu(-1)
                     return .handled
                 }
                 if vm.isComposing { return .ignored }
+                if browseLauncherHistory(1, modifiers: press.modifiers) { return .handled }
+                if isCollapsed { return .ignored }
                 return moveVertically(-1)
             }
             .onKeyPress(keys: [.leftArrow], phases: [.down, .repeat]) { press in
@@ -1400,6 +1402,25 @@ struct RootPaletteView: View {
         guard count > 0 else { return }
         vm.selection = min(max(selection(count: count) + delta, 0), count - 1)
         scroll = ScrollIntent(kind: .follow)
+    }
+
+    private func browseLauncherHistory(_ step: Int, modifiers: EventModifiers) -> Bool {
+        guard vm.mode == .launcher, argumentFocused == nil,
+            modifiers.isDisjoint(with: [.command, .control, .option, .shift]),
+            vm.launcherHistoryEntryID != nil || (step > 0 && vm.query.isEmpty && vm.selection == 0)
+        else { return false }
+
+        let history = core.appIndex.recentEntries(visibility: visibility)
+        guard !history.isEmpty || vm.launcherHistoryEntryID != nil else { return false }
+        let current = vm.launcherHistoryEntryID.flatMap { id in history.firstIndex { $0.id == id } }
+        let next = (current ?? -1) + step
+        if next < 0 {
+            vm.recallLauncherEntry(id: nil, name: "")
+        } else if history.indices.contains(next) {
+            let entry = history[next]
+            vm.recallLauncherEntry(id: entry.id, name: entry.name)
+        }
+        return true
     }
 
     private func moveVertically(_ delta: Int) -> KeyPress.Result {

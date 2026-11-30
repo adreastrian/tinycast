@@ -208,6 +208,18 @@ struct PaletteNavigationTests {
             expect(!switched.canGoBack, "a directly summoned editor leaves no dead back frame")
         }
 
+        let recalled = searchingLauncher()
+        recalled.recallLauncherEntry(id: "app:slack", name: "Slack")
+        recalled.push(mode: .clipboard)
+        expect(
+            recalled.pop() && recalled.query == "Slack" && recalled.launcherHistoryEntryID == "app:slack",
+            "the back step restores the recalled entry, not a search for its name")
+
+        let handedOff = searchingLauncher()
+        handedOff.argumentEntryID = "custom:slack"
+        handedOff.recallLauncherEntry(id: "app:slack", name: "Slack")
+        expect(handedOff.argumentEntryID == nil, "a recall replaces an earlier shortcut's argument handoff")
+
         let summoned = searchingLauncher()
         summoned.push(mode: .clipboard)
         summoned.prepare(mode: .emoji)
