@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/images/icon.png" alt="Tinycast app icon" width="128" height="128"><br>
+  <a href="https://tinycast.dev"><img src="docs/images/icon.png" alt="Tinycast app icon" width="128" height="128"></a><br>
   Tinycast fork
 </h1>
 
@@ -10,7 +10,8 @@
 <p align="center">
   <a href="#install-the-fork"><strong>Install the fork</strong></a> ·
   <a href="#what-the-fork-adds"><strong>What it adds</strong></a> ·
-  <a href="#fork-or-upstream"><strong>Fork or upstream?</strong></a>
+  <a href="https://tinycast.dev"><strong>Upstream website</strong></a> ·
+  <a href="https://tinycast.dev/docs/"><strong>Upstream docs</strong></a>
 </p>
 
 <p align="center">
@@ -24,12 +25,14 @@
 </p>
 
 > [!IMPORTANT]
-> This is not the official Tinycast, and upstream's maintainers don't support it. Upstream's website,
-> docs, Discord, email address and releases are for upstream Tinycast, not for this fork.
+> This is not the official Tinycast, and upstream's maintainers don't support it. Upstream's releases
+> install upstream Tinycast, not this fork.
 
 Tinycast is built with SwiftUI and AppKit. No dependencies, no Electron, no telemetry. It runs your
 Raycast extensions, too. This fork tracks upstream `main` and keeps each addition small, so syncing
 stays cheap.
+
+[Explore all features →](https://tinycast.dev/#features)
 
 ## What the fork adds
 
@@ -65,7 +68,6 @@ upstream Tinycast, the guide explains how to switch without losing your data.
 | Source          | this repository                               | [abue-ammar/tinycast](https://github.com/abue-ammar/tinycast)                           |
 | Builds          | none: build it with the [guide](docs/fork.md) | Homebrew cask and DMG, from [Releases](https://github.com/abue-ammar/tinycast/releases) |
 | Docs            | this README, for the additions above          | [tinycast.dev/docs](https://tinycast.dev/docs/), for everything else                    |
-| Issues and help | no issue tracker                              | upstream's GitHub issues and the channels on [tinycast.dev](https://tinycast.dev)       |
 
 Before you report a problem upstream, check that upstream's own build has it too. Upstream can't help
 with the fork's additions.
