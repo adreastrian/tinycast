@@ -5,7 +5,6 @@ struct PaletteFrame: Equatable {
     let mode: PaletteMode
     let query: String
     let selection: Int
-    let launcherHistoryEntryID: String?
 }
 
 @MainActor
@@ -14,7 +13,7 @@ final class PaletteState {
     var mode: PaletteMode = .launcher {
         didSet {
             restoredSelection = nil
-            launcherHistoryEntryID = nil
+            launcherHistoryIndex = nil
         }
     }
     /// The screens below `mode`, innermost last: a summon starts a new one, navigating pushes on.
@@ -22,12 +21,11 @@ final class PaletteState {
     var query: String = "" {
         didSet {
             restoredSelection = nil
-            if oldValue != query { launcherHistoryEntryID = nil }
+            if oldValue != query { launcherHistoryIndex = nil }
         }
     }
-    private(set) var launcherHistoryEntryID: String?
-    /// Nil while a recall fills the field: ranking must not learn a name nobody typed.
-    var launcherSearchQuery: String? { launcherHistoryEntryID == nil ? query : nil }
+    /// How far ↑ has walked the launcher's search history; nil once the field holds anything else.
+    private(set) var launcherHistoryIndex: Int?
     @ObservationIgnored private(set) var restoredSelection: Int?
     var selection: Int = 0
     /// True while an IME holds marked text, which leaves `query` empty. The panel publishes it.
@@ -100,11 +98,6 @@ final class PaletteState {
 
     var canGoBack: Bool { !backStack.isEmpty }
 
-    private var currentFrame: PaletteFrame {
-        PaletteFrame(
-            mode: mode, query: query, selection: selection, launcherHistoryEntryID: launcherHistoryEntryID)
-    }
-
     func prepare(mode: PaletteMode) {
         backStack.removeAll()
         replace(mode: mode)
@@ -118,7 +111,7 @@ final class PaletteState {
 
     func push(mode: PaletteMode) {
         if !self.mode.isNativeEditor {
-            backStack.append(currentFrame)
+            backStack.append(PaletteFrame(mode: self.mode, query: query, selection: selection))
         }
         replace(mode: mode)
     }
@@ -127,7 +120,6 @@ final class PaletteState {
         guard let frame = backStack.popLast() else { return false }
         openScreen(frame.mode)
         query = frame.query
-        launcherHistoryEntryID = frame.launcherHistoryEntryID
         selection = frame.selection
         restoredSelection = preservingSelection ? frame.selection : nil
         // Not `resetToken`: landing the list again would throw away the selection restored here.
@@ -137,7 +129,7 @@ final class PaletteState {
 
     /// Tab's step deeper into the ring: the screen crossed from is the step back, query and all.
     func pushCarryingQuery(mode: PaletteMode) {
-        backStack.append(currentFrame)
+        backStack.append(PaletteFrame(mode: self.mode, query: query, selection: selection))
         self.mode = mode
     }
 
@@ -195,10 +187,10 @@ final class PaletteState {
         queryRewriteToken = UUID()
     }
 
-    func recallLauncherEntry(id: String?, name: String) {
-        rewriteQuery(name)
+    func recallLauncherSearch(_ search: String, at index: Int?) {
+        rewriteQuery(search)
         argumentEntryID = nil
-        launcherHistoryEntryID = id
+        launcherHistoryIndex = index
         selection = 0
     }
 

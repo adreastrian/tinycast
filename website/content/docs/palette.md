@@ -22,10 +22,11 @@ you back one screen at a time.
 | <kbd>⌘</kbd><kbd>,</kbd>      | Open Settings                                         |
 | <kbd>⌘</kbd><kbd>W</kbd>      | Close the window                                      |
 
-With an empty launcher at the top of the list, press <kbd>↑</kbd> to recall what you last opened
-from the launcher. Press <kbd>↑</kbd> again for older entries or <kbd>↓</kbd> for newer ones.
-<kbd>↓</kbd> past the newest entry clears the search. Press <kbd>return</kbd> to open the recalled
-entry, or edit the search text to search again. This also works from the compact search bar.
+With an empty launcher at the top of the list, press <kbd>↑</kbd> to bring back your last search.
+A calculation or conversion is worked out again. Press <kbd>↑</kbd> at the top of the list for older
+searches, or <kbd>↓</kbd> at the bottom for newer ones. <kbd>↓</kbd> past the newest search clears
+the field. This also works from the compact search bar. To clear the history, open
+**Settings › General › Search history**.
 
 <kbd>⌘</kbd><kbd>K</kbd> is the best way to learn the app. Every screen lists all of its actions
 there, with shortcuts beside actions that have them. Type in the menu to filter its actions;

@@ -46,6 +46,8 @@ final class AppCore {
     let aliases = AliasStore()
     let fallbacks = FallbackStore()
     let calcHistory = CalculatorHistoryStore()
+    let launcherSearchHistory = LauncherSearchHistory(
+        fileURL: AppPaths.applicationSupport().appendingPathComponent("launcher-search-history.json"))
     let currencyRates = CurrencyRateStore()
     let regionNumberFormat = RegionNumberFormatMonitor()
     let calendarStore = CalendarStore()

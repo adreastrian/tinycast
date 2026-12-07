@@ -128,8 +128,8 @@ it, while the Clipboard History hotkey does not. **The launcher is the exception
 root**: ⌘Space over an open clipboard opens the root search with nothing behind it, rather than
 stacking the launcher over the screen it replaced. Nothing per-feature encodes this.
 
-`PaletteState` holds the screens below `mode` as `[PaletteFrame]` (mode, query, selection and any
-recalled launcher entry, enough that returning looks like never having left) and offers four motions over it:
+`PaletteState` holds the screens below `mode` as `[PaletteFrame]` (mode, query and selection, enough
+that returning looks like never having left) and offers four motions over it:
 
 | Motion                     | Meaning                                                                    |
 | -------------------------- | -------------------------------------------------------------------------- |

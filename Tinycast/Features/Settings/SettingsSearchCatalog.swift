@@ -189,6 +189,9 @@ enum SettingsSearchCatalog {
             .generalSearch, "Learned ranking",
             keywords: ["reset", "history", "order", "privacy"]),
         .init(
+            .generalSearch, "Search history",
+            keywords: ["recent", "previous", "up arrow", "recall", "clear", "privacy", "root search"]),
+        .init(
             group: .generalDeepLinks, "Deeplinks",
             keywords: ["link", "url", "tinycast://", "allow", "karabiner", "shortcuts", "automation"])
     ]

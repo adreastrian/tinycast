@@ -220,6 +220,24 @@ struct PaletteNavigationTests {
         #expect(!state.isEditingField)
     }
 
+    @Test func aRecalledSearchRunsAsTypedTextAndAnEditEndsTheWalk() {
+        let state = Self.searchingLauncher()
+        state.recallLauncherSearch("5 km in mi", at: 2)
+        #expect(state.query == "5 km in mi")
+        #expect(state.launcherHistoryIndex == 2)
+        #expect(state.selection == 0)
+
+        state.query = "6 km in mi"
+        #expect(state.launcherHistoryIndex == nil)
+    }
+
+    @Test func aRecallReplacesAnEarlierShortcutsArgumentHandoff() {
+        let state = Self.searchingLauncher()
+        state.argumentEntryID = "custom:slack"
+        state.recallLauncherSearch("Slack", at: 0)
+        #expect(state.argumentEntryID == nil)
+    }
+
     @Test func closingACommandEditorRestoresItsBrowserThenTheRootSearch() {
         let state = Self.searchingLauncher()
         state.push(mode: .customCommands)

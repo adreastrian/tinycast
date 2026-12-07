@@ -547,7 +547,7 @@ struct RootPaletteView: View {
                 }
                 // Marked text owns these keys: an IME drives its candidate window with them.
                 if vm.isComposing { return .ignored }
-                if browseLauncherHistory(-1, modifiers: press.modifiers) { return .handled }
+                if browseLauncherHistory(-1, press: press) { return .handled }
                 if isCollapsed {
                     if compactSelection.command != nil {
                         activateCompactSelection()
@@ -568,7 +568,7 @@ struct RootPaletteView: View {
                     return .handled
                 }
                 if vm.isComposing { return .ignored }
-                if browseLauncherHistory(1, modifiers: press.modifiers) { return .handled }
+                if browseLauncherHistory(1, press: press) { return .handled }
                 if isCollapsed { return .ignored }
                 return moveVertically(-1)
             }
@@ -1404,21 +1404,28 @@ struct RootPaletteView: View {
         scroll = ScrollIntent(kind: .follow)
     }
 
-    private func browseLauncherHistory(_ step: Int, modifiers: EventModifiers) -> Bool {
+    /// ↑ steps back from the top row and ↓ forward from the last, so the list keeps its arrows.
+    private func browseLauncherHistory(_ step: Int, press: KeyPress) -> Bool {
         guard vm.mode == .launcher, argumentFocused == nil,
-            modifiers.isDisjoint(with: [.command, .control, .option, .shift]),
-            vm.launcherHistoryEntryID != nil || (step > 0 && vm.query.isEmpty && vm.selection == 0)
+            press.modifiers.isDisjoint(with: [.command, .control, .option, .shift])
         else { return false }
-
-        let history = core.appIndex.recentEntries(visibility: visibility)
-        guard !history.isEmpty || vm.launcherHistoryEntryID != nil else { return false }
-        let current = vm.launcherHistoryEntryID.flatMap { id in history.firstIndex { $0.id == id } }
-        let next = (current ?? -1) + step
+        let searches = core.launcherSearchHistory.searches
+        guard let index = vm.launcherHistoryIndex else {
+            // A held ↑ that climbed the list to its top must not run on into the history.
+            guard step > 0, press.phase == .down, vm.query.isEmpty, vm.selection == 0,
+                let latest = searches.first
+            else { return false }
+            vm.recallLauncherSearch(latest, at: 0)
+            return true
+        }
+        let screen = screen
+        let edge = step > 0 ? 0 : max(screen.rows.count - 1, 0)
+        guard selection(in: screen) == edge else { return false }
+        let next = index + step
         if next < 0 {
-            vm.recallLauncherEntry(id: nil, name: "")
-        } else if history.indices.contains(next) {
-            let entry = history[next]
-            vm.recallLauncherEntry(id: entry.id, name: entry.name)
+            vm.recallLauncherSearch("", at: nil)
+        } else if searches.indices.contains(next) {
+            vm.recallLauncherSearch(searches[next], at: next)
         }
         return true
     }
