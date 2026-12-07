@@ -53,24 +53,16 @@ struct LauncherScreen: PaletteScreen {
         self.scrollToFollow = scrollToFollow
 
         // Listed even when hidden from search: the shortcut that opened it must still be answered.
-        let argumentEntry = vm.argumentEntryID.flatMap(core.customCommands.command(entryID:))
+        let pinned = vm.argumentEntryID.flatMap(core.customCommands.command(entryID:))
             .map(AppEntry.init).flatMap { $0.name == vm.query ? $0 : nil }
-        let recalledEntry = vm.launcherHistoryEntryID.flatMap {
-            appIndex.recalledEntry(id: $0, visibility: visibility)
-        }
-        let pinned = argumentEntry ?? recalledEntry
-        // A recall whose entry is hidden or gone lists nothing, never a search for its name.
-        let isolated = pinned != nil || vm.launcherHistoryEntryID != nil
         let ordered =
             pinned.map { AppIndex.Results(entries: [$0], matchCount: 1) }
-            ?? (isolated
-                ? AppIndex.Results()
-                : appIndex.orderedResults(
-                    query: vm.query, visibility: visibility, favorites: favorites, hotKeys: core.hotKeys))
+            ?? appIndex.orderedResults(
+                query: vm.query, visibility: visibility, favorites: favorites, hotKeys: core.hotKeys)
         var results = ordered.entries
         var matchCount = ordered.matchCount
         // A typed web address leads: nothing the index holds answers it better.
-        if !isolated, let browser = CommandCatalog.openInBrowser(for: vm.query),
+        if pinned == nil, let browser = CommandCatalog.openInBrowser(for: vm.query),
             visibility.isVisible(browser)
         {
             results.insert(browser, at: 0)
@@ -78,13 +70,12 @@ struct LauncherScreen: PaletteScreen {
         }
         // No card over a pinned row: its fields hang off the selection, which must start on it.
         let calc =
-            !isolated
+            pinned == nil
             ? CalcMemo.evaluate(vm.query, rates: currencyRates.rates, format: core.calcNumberFormat) : nil
         // After the calculator: `#FF5733` is never arithmetic, so the two can't both answer.
-        let color = calc == nil && !isolated ? ColorValue.parse(vm.query) : nil
-        let files = !isolated ? core.fileSearchCoordinator.launcherFiles(for: vm.query) : []
-        let fallbacks =
-            vm.launcherHistoryEntryID == nil ? core.fallbackCoordinator.entries(for: vm.query) : []
+        let color = calc == nil && pinned == nil ? ColorValue.parse(vm.query) : nil
+        let files = pinned == nil ? core.fileSearchCoordinator.launcherFiles(for: vm.query) : []
+        let fallbacks = core.fallbackCoordinator.entries(for: vm.query)
         let pinsFavorites = vm.query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         let pinnedFavorites = favorites.orderedItems(
             entries: Array(results.prefix(ordered.favoriteCount)),
@@ -257,7 +248,7 @@ struct LauncherScreen: PaletteScreen {
             return MeetingActionsMenu.content(meeting: meeting, core: core)
         case .entry(let app):
             return AppActionsMenu.content(
-                app: app, searchQuery: vm.launcherSearchQuery, core: core, running: running,
+                app: app, searchQuery: vm.query, core: core, running: running,
                 favorites: favoriteActions(for: .entry(app), at: selection),
                 onResetRanking: {
                     core.launcherCoordinator.resetRanking(for: app)
@@ -286,8 +277,7 @@ struct LauncherScreen: PaletteScreen {
         case .meeting(let meeting): core.calendarCoordinator.activateMeeting(id: meeting.id)
         case .entry(let app):
             core.launcherCoordinator.launch(
-                app, searchQuery: vm.launcherSearchQuery,
-                arguments: core.launcherCoordinator.argumentValues(for: app))
+                app, searchQuery: vm.query, arguments: core.launcherCoordinator.argumentValues(for: app))
         case .file(let result): core.fileSearchCoordinator.open(result)
         case .fallback(let fallback, _):
             core.fallbackCoordinator.run(fallback, query: vm.query)
@@ -544,8 +534,7 @@ struct LauncherScreen: PaletteScreen {
             },
             onActivate: {
                 core.launcherCoordinator.launch(
-                    $0, searchQuery: vm.launcherSearchQuery,
-                    arguments: core.launcherCoordinator.argumentValues(for: $0))
+                    $0, searchQuery: vm.query, arguments: core.launcherCoordinator.argumentValues(for: $0))
             },
             onActions: { app in
                 if let index = rows.firstIndex(of: .entry(app)) { vm.selection = index }

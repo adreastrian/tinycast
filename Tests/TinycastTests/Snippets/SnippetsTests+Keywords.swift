@@ -84,6 +84,25 @@ extension SnippetsTests {
         #expect(matcher.buffer.isEmpty)
     }
 
+    @Test func aKeywordThatStartsALongerOneWaitsForTheReader() {
+        let base = Date(timeIntervalSince1970: 1_080)
+        var matcher = SnippetKeywordPolicy(keywords: [
+            .init(snippetID: "/tmp/ea.md", value: "-ea"),
+            .init(snippetID: "/tmp/eaa.md", value: "-eaa")
+        ])
+        #expect(matcher.process(.text("-ea"), at: base) == nil)
+        #expect(matcher.heldMatch?.snippetID == "/tmp/ea.md")
+        #expect(matcher.process(.text("a"), at: base)?.snippetID == "/tmp/eaa.md")
+
+        _ = matcher.process(.text("-ea"), at: base)
+        #expect(matcher.releaseHeldMatch()?.snippetID == "/tmp/ea.md")
+        #expect(matcher.buffer.isEmpty)
+
+        _ = matcher.process(.text("-ea"), at: base)
+        #expect(matcher.process(.text("b"), at: base) == nil)
+        #expect(matcher.releaseHeldMatch() == nil)
+    }
+
     typealias Lifecycle = SnippetKeywordLifecyclePolicy
 
     @Test(arguments: [
@@ -217,6 +236,26 @@ extension SnippetsTests {
         }
     }
 
+    @Test func theListenerDeliversAHeldKeywordOnlyAfterThePause() async throws {
+        let fixture = ListenerFixture(heldMatchDelay: .milliseconds(30))
+        fixture.listener.update([
+            SnippetsTests.record("/tmp/ea-listener.md", "short", name: "EA", keyword: "-ea"),
+            SnippetsTests.record("/tmp/eaa-listener.md", "long", name: "EAA", keyword: "-eaa")
+        ])
+        var keywords: [String] = []
+        fixture.listener.start(onUserActivity: {}, onMatch: { _, keyword, _, _ in keywords.append(keyword) })
+        fixture.type("-eaa")
+        try await Task.sleep(for: .milliseconds(60))
+        #expect(keywords == ["-eaa"])
+
+        fixture.type("-ea")
+        for _ in 0..<100 where keywords.count < 2 {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(keywords == ["-eaa", "-ea"])
+        fixture.listener.stop()
+    }
+
     enum PendingMatch: Sendable { case activity, prompt }
 
     @Test(arguments: [PendingMatch.activity, .prompt])
@@ -254,14 +293,18 @@ extension SnippetsTests {
     @MainActor
     private final class ListenerFixture {
         var trusted: Bool
+        let heldMatchDelay: Duration
         let tap = Tap()
         private(set) var activityCount = 0
         lazy var listener = SnippetKeywordListener(
             tapController: tap, accessibilityTrusted: { [weak self] in self?.trusted == true },
             secureEventInputEnabled: { false }, now: { Date(timeIntervalSince1970: 1_000) },
-            syntheticEventTag: 123, logsTapFailures: false)
+            heldMatchDelay: heldMatchDelay, syntheticEventTag: 123, logsTapFailures: false)
 
-        init(trusted: Bool = true) { self.trusted = trusted }
+        init(trusted: Bool = true, heldMatchDelay: Duration = SnippetKeywordPolicy.heldMatchDelay) {
+            self.trusted = trusted
+            self.heldMatchDelay = heldMatchDelay
+        }
 
         func loadKeyword() {
             listener.update([
