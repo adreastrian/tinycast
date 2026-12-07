@@ -5,6 +5,7 @@ struct GeneralSettingsView: View {
     @Environment(MainAppLink.self) private var mainApp
     @Environment(AppSettings.self) private var settings
     @State private var confirmingRankingReset = false
+    @State private var confirmingSearchHistoryClear = false
     @State private var inputSources: [InputSourceSwitcher.Option] = []
 
     var body: some View {
@@ -151,6 +152,15 @@ struct GeneralSettingsView: View {
                     SettingsRowTitle(.generalSearch, "Learned ranking")
                     Text("Learned privately from the results you pick.")
                 }
+                LabeledContent {
+                    Button("Clear…", role: .destructive) {
+                        confirmingSearchHistoryClear = true
+                    }
+                    .disabled(mainApp.status.launcherSearchHistoryIsEmpty)
+                } label: {
+                    SettingsRowTitle(.generalSearch, "Search history")
+                    Text("Press ↑ in an empty search field to bring back a recent search.")
+                }
             } header: {
                 SettingsSectionHeader(.generalSearch)
             }
@@ -170,6 +180,18 @@ struct GeneralSettingsView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Tinycast will relearn your preferred results as you use the launcher.")
+        }
+        .confirmationDialog(
+            "Clear launcher search history?",
+            isPresented: $confirmingSearchHistoryClear,
+            titleVisibility: .visible
+        ) {
+            Button("Clear History", role: .destructive) {
+                mainApp.send(.clearLauncherSearchHistory)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("↑ will start again from your next search.")
         }
         .onAppear(perform: refreshInputSources)
         .onReceive(

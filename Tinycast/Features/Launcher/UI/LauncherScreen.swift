@@ -269,6 +269,9 @@ struct LauncherScreen: PaletteScreen {
     }
 
     func activate(at selection: Int) {
+        if row(at: selection) != nil, hasPrimaryAction(at: selection) {
+            core.launcherSearchHistory.record(vm.query)
+        }
         switch row(at: selection) {
         // Error cards no-op — copyCalculatorResult only acts on value payloads.
         case .calc(let result): core.calculatorCoordinator.copyCalculatorResult(result)
@@ -533,6 +536,7 @@ struct LauncherScreen: PaletteScreen {
                 openActions()
             },
             onActivate: {
+                core.launcherSearchHistory.record(vm.query)
                 core.launcherCoordinator.launch(
                     $0, searchQuery: vm.query, arguments: core.launcherCoordinator.argumentValues(for: $0))
             },

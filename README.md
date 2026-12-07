@@ -36,10 +36,11 @@ stays cheap.
 
 ## What the fork adds
 
-- **↑ recalls recently opened entries.** In an empty launcher with the first row selected, press
-  ↑ to fill the search with the entry you last opened from the launcher. Press ↑ again for older
-  entries and ↓ for newer ones. Press ↓ past the newest entry to clear the search. The history comes
-  from the visits that launcher ranking already records, so the fork stores no new data.
+- **↑ recalls recent searches, as in Raycast.** In an empty launcher with the first row selected,
+  press ↑ to bring back the last search that ran something: an app, a calculation, a conversion, a
+  file or a fallback. A calculation is worked out again. Press ↑ at the top of the list for older
+  searches and ↓ at the bottom for newer ones. The fork keeps the last 50 searches on your Mac in
+  `launcher-search-history.json`. To clear them, open **Settings › General › Search history**.
 - **A snippet keyword can start another one.** With `-ea` and `-eaa`, upstream expands `-ea` as
   soon as you type it, so `-eaa` can never be typed. The fork waits half a second when a keyword
   starts a longer one: type `-eaa` to get the longer snippet, or type `-ea` and pause to get the
