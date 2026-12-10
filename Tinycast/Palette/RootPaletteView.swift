@@ -638,12 +638,14 @@ struct RootPaletteView: View {
                 case .leaveArgumentField:
                     returnFocusToSearchField()
                 case .clearQuery:
+                    core.calculatorCoordinator.keepReadAnswer()
                     vm.query = ""
                 case .exitExtensionScreen:
                     core.extensionCoordinator.exitExtensionScreen()
                 case .goBack:
                     goBack()
                 case .collapsePalette:
+                    core.calculatorCoordinator.keepReadAnswer()
                     vm.query = ""
                     vm.forceExpanded = false
                     resetCompactSelection()

@@ -304,7 +304,10 @@ struct LauncherScreen: PaletteScreen {
             return MeetingActionsMenu.secondary(meeting: meeting, core: core)
         }
         if case .calc(let result) = row(at: selection) {
-            return core.calculatorCoordinator.putAnswerInSearchBar(result)
+            let search = vm.query
+            guard core.calculatorCoordinator.putAnswerInSearchBar(result) else { return false }
+            core.launcherSearchHistory.record(search)
+            return true
         }
         if let file = file(at: selection) {
             core.fileSearchCoordinator.showInFinder(file)
