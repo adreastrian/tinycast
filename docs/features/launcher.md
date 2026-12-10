@@ -507,9 +507,10 @@ field, ↑ on the top row steps to an older search and ↓ on the last row steps
 the newest search clears the field. The compact bar answers the same keys.
 
 `LauncherSearchHistory` (`Model/LauncherSearchHistory.swift`) keeps the trimmed query of every row
-that `LauncherScreen` runs by ↵ or a click, newest first. A repeated search moves to the front, and
-only the newest `LauncherSearchHistory.limit` (50) are kept. Text typed and abandoned is never
-recorded. The history lives on device in `launcher-search-history.json`, stays out of backups and
+that `LauncherScreen` runs by ↵ or a click, newest first. A calculation counts once its answer is
+read, so `CalculatorCoordinator.keepReadAnswer` also records it when the palette hides or Esc clears
+the field, as Raycast does. A repeated search moves to the front, and only the newest
+`LauncherSearchHistory.limit` (50) are kept. Any other text typed and abandoned is never recorded. The history lives on device in `launcher-search-history.json`, stays out of backups and
 `settings.json`, and **Search history** in General Settings clears it.
 
 `PaletteState.launcherHistoryIndex` holds the walk's position. Any edit to the query, a new screen or a

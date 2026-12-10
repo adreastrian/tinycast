@@ -57,6 +57,16 @@ final class CalculatorCoordinator {
             "\(format.localizedExpression(result.expression)) = \(format.localized(copyText))")
     }
 
+    /// An answer is used once read, so leaving one keeps its search for ↑, as Raycast does.
+    func keepReadAnswer() {
+        let palette = core.palette
+        guard palette.isVisible, palette.mode == .launcher,
+            CalcMemo.evaluate(palette.query, rates: core.currencyRates.rates, format: format)?
+                .isActionable == true
+        else { return }
+        core.launcherSearchHistory.record(palette.query)
+    }
+
     func copyHistoryEntry(_ entry: CalcHistoryEntry) {
         paletteCoordinator.hidePalette(restoreFocus: false)
         Paster.copyPlainText(format.localized(entry.copyText))

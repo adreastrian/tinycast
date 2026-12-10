@@ -38,8 +38,9 @@ stays cheap.
 
 - **↑ recalls recent searches, as in Raycast.** In an empty launcher with the first row selected,
   press ↑ to bring back the last search that ran something: an app, a calculation, a conversion, a
-  file or a fallback. A calculation is worked out again. Press ↑ at the top of the list for older
-  searches and ↓ at the bottom for newer ones. The fork keeps the last 50 searches on your Mac in
+  file or a fallback. A calculation counts as soon as you see its answer, so closing the palette or
+  clearing the field keeps it too. A recalled calculation is worked out again. Press ↑ at the top
+  of the list for older searches and ↓ at the bottom for newer ones. The fork keeps the last 50 searches on your Mac in
   `launcher-search-history.json`. To clear them, open **Settings › General › Search history**.
 - **A snippet keyword can start another one.** With `-ea` and `-eaa`, upstream expands `-ea` as
   soon as you type it, so `-eaa` can never be typed. The fork waits half a second when a keyword
